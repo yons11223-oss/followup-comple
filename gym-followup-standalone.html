@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f1ec">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>قولد جم — متابعة العملاء</title>
+<style>
+  :root{
+    --bg:#f3f1ec; --card:#ffffff; --card2:#faf8f4;
+    --text:#1b1a17; --muted:#8b877e;
+    --border:#e7e3d9; --border2:#d9d4c7;
+    --primary:#141310; --on-primary:#ffffff;
+    --amber-bg:#fbf1d6; --amber-tx:#9a7414;
+    --green-bg:#e3f3e6; --green-tx:#2e7d43;
+    --red-bg:#fbe7e4; --red-tx:#b23b2e;
+    --blue-bg:#e6eefb; --blue-tx:#3559a3;
+    --purple-bg:#efe8fb; --purple-tx:#5c35a3;
+    --slate-bg:#eceae4; --slate-tx:#6a675e;
+    --shadow:0 1px 2px rgba(20,19,16,.05), 0 10px 28px rgba(20,19,16,.06);
+    --r:18px;
+  }
+  [data-theme="dark"]{
+    --bg:#14130f; --card:#1e1d18; --card2:#25241d;
+    --text:#f2f0ea; --muted:#9a968c;
+    --border:#322f27; --border2:#3d3a31;
+    --primary:#f2f0ea; --on-primary:#14130f;
+    --amber-bg:#3a3117; --amber-tx:#e8c65f;
+    --green-bg:#1d3324; --green-tx:#7ec98f;
+    --red-bg:#3a211d; --red-tx:#e8998e;
+    --blue-bg:#1c2740; --blue-tx:#9db8ea;
+    --purple-bg:#2a1d40; --purple-tx:#b99bea;
+    --slate-bg:#28261f; --slate-tx:#a6a298;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    font-family:"IBM Plex Sans Arabic","Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    background:var(--bg); color:var(--text);
+    padding:0 0 36px; min-height:100vh;
+    transition:background .25s,color .25s;
+  }
+  .wrap{max-width:580px;margin:0 auto;padding:0 14px}
+
+  /* Top bar */
+  .topbar{
+    position:sticky; top:0; z-index:20; background:var(--bg);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 2px 10px;
+  }
+  .brand h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.2px}
+  .brand .sub{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .icon-btn{
+    width:42px;height:42px;border-radius:50%;border:1px solid var(--border);
+    background:var(--card);color:var(--text);display:grid;place-items:center;
+    cursor:pointer;font-size:18px
+  }
+
+  /* Tabs */
+  .tabs{
+    display:flex;gap:4px;background:var(--card);border:1px solid var(--border);
+    border-radius:999px;padding:4px;margin:6px 0 16px;box-shadow:var(--shadow)
+  }
+  .tabs button{
+    flex:1;border:0;background:transparent;color:var(--muted);
+    padding:10px 4px;border-radius:999px;font-size:12.5px;font-weight:600;
+    cursor:pointer;font-family:inherit;transition:.18s
+  }
+  .tabs button.active{background:var(--primary);color:var(--on-primary)}
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+  .stat{
+    background:var(--card);border:1px solid var(--border);border-radius:16px;
+    padding:14px 8px;text-align:center;box-shadow:var(--shadow)
+  }
+  .stat b{display:block;font-size:22px;font-weight:700;margin-bottom:3px}
+  .stat span{font-size:11px;color:var(--muted)}
+
+  /* Section head */
+  .list-head{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:13.5px;color:var(--muted);font-weight:600;margin:8px 2px 10px
+  }
+
+  /* Card */
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+    padding:14px;margin-bottom:12px;box-shadow:var(--shadow)
+  }
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .who .nm{font-weight:700;font-size:16px}
+  .who .ph{font-size:12.5px;color:var(--muted);margin-top:3px;direction:ltr;unicode-bidi:embed}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+  .tag{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .tag.bucket{background:var(--purple-bg);color:var(--purple-tx)}
+  .tag.new{background:var(--blue-bg);color:var(--blue-tx)}
+  .tag.sent{background:var(--amber-bg);color:var(--amber-tx)}
+  .tag.replied{background:var(--slate-bg);color:var(--slate-tx)}
+  .tag.subscribed{background:var(--green-bg);color:var(--green-tx)}
+  .tag.declined{background:var(--red-bg);color:var(--red-tx)}
+
+  .bucket-switcher{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .b-pill{
+    font-family:inherit;cursor:pointer;font-size:11.5px;font-weight:600;
+    padding:6px 11px;border-radius:999px;border:1px solid var(--border2);
+    background:var(--card2);color:var(--muted);transition:.15s
+  }
+  .b-pill.active{background:var(--purple-bg);color:var(--purple-tx);border-color:var(--purple-tx)}
+
+  .btn{
+    font-family:inherit;cursor:pointer;border:0;border-radius:12px;
+    font-weight:600;font-size:14px;padding:13px;width:100%;margin-top:12px;transition:.15s
+  }
+  .btn.primary{background:var(--primary);color:var(--on-primary)}
+  .btn.primary:active{opacity:.85}
+  .btn.secondary{background:var(--card2);color:var(--text);border:1px solid var(--border2)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .chip{
+    font-family:inherit;cursor:pointer;font-size:12.5px;font-weight:600;
+    padding:8px 13px;border-radius:999px;border:1px solid var(--border2);
+    background:var(--card2);color:var(--text);transition:.15s
+  }
+  .chip:active{transform:scale(.96)}
+  .chip.danger{color:var(--red-tx);border-color:var(--red-bg)}
+  .chip.on{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+
+  .reason-row{
+    display:flex;align-items:center;justify-content:space-between;width:100%;
+    font-family:inherit;cursor:pointer;margin-top:10px;padding:12px 14px;
+    border:1px solid var(--border);border-radius:12px;background:var(--card2);
+    color:var(--muted);font-size:13px
+  }
+  .reason-row.has{color:var(--amber-tx);border-color:var(--amber-bg);background:var(--amber-bg)}
+  .reason-row .val{font-weight:600;color:var(--amber-tx);margin-right:auto;margin-left:8px}
+
+  .empty{
+    text-align:center;color:var(--muted);font-size:13px;
+    padding:22px;border:1px dashed var(--border2);border-radius:14px
+  }
+
+  /* Inputs */
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:600}
+  .field input,.field select,.field textarea{
+    width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);
+    background:var(--card);color:var(--text);font-family:inherit;font-size:14px
+  }
+  .field textarea{min-height:130px;resize:vertical;line-height:1.9}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.6}
+
+  /* Filters & Category Bar */
+  .bucket-bar{
+    display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;
+    scrollbar-width:none
+  }
+  .bucket-bar::-webkit-scrollbar{display:none}
+  .cat-btn{
+    font-family:inherit;cursor:pointer;border:1px solid var(--border2);
+    background:var(--card);color:var(--muted);padding:9px 14px;border-radius:999px;
+    font-size:12.5px;font-weight:600;white-space:nowrap;transition:.15s
+  }
+  .cat-btn.active{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+
+  .filters{display:flex;gap:8px;margin-bottom:14px}
+  .filters input{flex:1;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:inherit}
+  .filters select{padding:11px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:inherit}
+
+  /* Preview list in bulk */
+  .preview-box{
+    margin-top:12px;border:1px solid var(--border);border-radius:14px;
+    background:var(--card2);padding:12px
+  }
+  .preview-head{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:12.5px;font-weight:700;margin-bottom:8px;color:var(--text)
+  }
+  .preview-item{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:8px 0;border-bottom:1px solid var(--border);font-size:13px
+  }
+  .preview-item:last-child{border-bottom:0}
+  .preview-item select{
+    padding:6px 8px;border-radius:8px;border:1px solid var(--border2);
+    background:var(--card);color:var(--text);font-family:inherit;font-size:12px
+  }
+  .dup-note{font-size:11px;color:var(--amber-tx);font-weight:600}
+
+  /* Bottom sheet */
+  .backdrop{
+    position:fixed;inset:0;background:rgba(15,14,11,.45);z-index:50;
+    display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:.2s
+  }
+  .backdrop.open{opacity:1;pointer-events:auto}
+  .sheet{
+    width:100%;max-width:580px;background:var(--card);
+    border-radius:22px 22px 0 0;padding:10px 16px 22px;
+    transform:translateY(100%);transition:transform .25s ease;
+    max-height:82vh;overflow:auto
+  }
+  .backdrop.open .sheet{transform:translateY(0)}
+  .handle{width:40px;height:5px;border-radius:3px;background:var(--border2);margin:6px auto 14px}
+  .sheet h3{margin:0 0 12px;font-size:16px}
+  .reason-opt{
+    display:flex;align-items:center;gap:12px;padding:14px 4px;
+    border-bottom:1px solid var(--border);cursor:pointer;font-size:15px
+  }
+  .reason-opt:last-child{border-bottom:0}
+  .radio{
+    width:22px;height:22px;border-radius:50%;border:2px solid var(--border2);
+    margin-right:auto;display:grid;place-items:center;flex:0 0 auto
+  }
+  .reason-opt.sel .radio{border-color:var(--blue-tx)}
+  .reason-opt.sel .radio::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--blue-tx)}
+  .sheet-actions{display:flex;gap:10px;margin-top:16px}
+  .sheet-actions .btn{margin-top:0}
+  .btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+
+  .footer-actions{display:grid;gap:10px;margin-top:8px}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:var(--primary);color:var(--on-primary);padding:11px 18px;border-radius:999px;
+    font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:80
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>قائمة اليوم</h1>
+      <span class="sub">نادي قولد جم</span>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع">☾</button>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="today" class="active">اليوم</button>
+    <button data-tab="all">العملاء</button>
+    <button data-tab="add">إضافة / قائمة</button>
+    <button data-tab="settings">الإعدادات</button>
+  </nav>
+
+  <!-- TODAY -->
+  <section class="tab-panel active" id="tab-today">
+    <div class="stats">
+      <div class="stat"><b id="stSent">0</b><span>أرسل اليوم</span></div>
+      <div class="stat"><b id="stLeft">15</b><span>المتبقي اليوم</span></div>
+      <div class="stat"><b id="stSub">0</b><span>الاشتراكات</span></div>
+    </div>
+
+    <div class="list-head"><span>متابعات اليوم (<span id="fuCount">0</span>)</span></div>
+    <div id="followups"></div>
+
+    <div class="list-head"><span>رسائل جديدة (<span id="newCount">0</span>)</span></div>
+    <div id="newMessages"></div>
+  </section>
+
+  <!-- ALL / BUCKETS -->
+  <section class="tab-panel" id="tab-all">
+    <div class="bucket-bar" id="bucketFilterBar">
+      <button class="cat-btn active" data-bucket="">الكل (<span id="cntAll">0</span>)</button>
+      <button class="cat-btn" data-bucket="leads">محتملين (<span id="cntLeads">0</span>)</button>
+      <button class="cat-btn" data-bucket="crm">CRM (<span id="cntCrm">0</span>)</button>
+      <button class="cat-btn" data-bucket="expired">الاكسبايز (<span id="cntExpired">0</span>)</button>
+    </div>
+
+    <div class="filters">
+      <input id="search" placeholder="بحث بالاسم أو الرقم">
+      <select id="statusFilter">
+        <option value="">كل الحالات</option>
+        <option value="new">جديد</option>
+        <option value="sent">تم الإرسال</option>
+        <option value="replied">رد</option>
+        <option value="subscribed">مشترك</option>
+        <option value="declined">رفض</option>
+      </select>
+    </div>
+    <div id="allList"></div>
+  </section>
+
+  <!-- ADD & BULK LIST -->
+  <section class="tab-panel" id="tab-add">
+    <div class="card">
+      <div class="field">
+        <label>إضافة عميل واحد</label>
+        <input id="addName" placeholder="الاسم">
+      </div>
+      <div class="field">
+        <input id="addPhone" placeholder="الجوال (0500000000 أو 9665...)" inputmode="tel">
+      </div>
+      <div class="field">
+        <label>الخانة المخصصة للعميل</label>
+        <select id="addBucket">
+          <option value="leads">عملاء محتملين</option>
+          <option value="crm">عملاء CRM</option>
+          <option value="expired">عملاء الاكسبايز</option>
+        </select>
+      </div>
+      <button class="btn primary" id="addOneBtn">إضافة</button>
+      <div class="hint">تُنظَّف الأرقام تلقائياً: العربية ← الإنجليزية، 05 ← 9665، ومنع التكرار.</div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>تحميل / لصق قائمة عملاء (عميل في كل سطر)</label>
+        <textarea id="bulkText" placeholder="أكرم 0550788867&#10;0501234567&#10;سارة, 0532223333"></textarea>
+      </div>
+
+      <div class="field">
+        <label>أو استيراد ملف قائمة (CSV / TXT / JSON)</label>
+        <input type="file" id="listFileInput" accept=".csv,.txt,.json,text/plain,text/csv,application/json">
+      </div>
+
+      <div class="field">
+        <label>توجيه القائمة الافتراضي إلى خانة</label>
+        <select id="bulkBucket">
+          <option value="leads">عملاء محتملين</option>
+          <option value="crm">عملاء CRM</option>
+          <option value="expired">عملاء الاكسبايز</option>
+        </select>
+      </div>
+
+      <div class="grid2">
+        <button class="btn secondary" id="previewBulkBtn" style="margin-top:0">معاينة وتوزيع قبل الحفظ</button>
+        <button class="btn primary" id="addBulkBtn" style="margin-top:0">إضافة الكل مباشرة</button>
+      </div>
+
+      <div id="bulkPreviewArea"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS & TEMPLATES -->
+  <section class="tab-panel" id="tab-settings">
+    <div class="card">
+      <div class="field">
+        <label>اسمك</label>
+        <input id="setName">
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>الحد اليومي</label>
+          <input id="setLimit" type="number" min="1" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label>فاصل المتابعة (يوم)</label>
+          <input id="setT2" type="number" min="1" inputmode="numeric">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>المرحلة ٣ (يوم)</label>
+          <input id="setT3" type="number" min="1" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label>المرحلة ٤ (يوم)</label>
+          <input id="setT4" type="number" min="1" inputmode="numeric">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>قالب رسالة واتساب — عملاء محتملين</label>
+        <textarea id="tplLeads" style="min-height:84px"></textarea>
+      </div>
+      <div class="field">
+        <label>قالب رسالة واتساب — عملاء CRM</label>
+        <textarea id="tplCrm" style="min-height:84px"></textarea>
+      </div>
+      <div class="field">
+        <label>قالب رسالة واتساب — عملاء الاكسبايز</label>
+        <textarea id="tplExpired" style="min-height:84px"></textarea>
+      </div>
+      <div class="hint">المتغيرات المتاحة: <code>{name}</code> لاسم العميل، <code>{coach}</code> لاسمك.</div>
+      <button class="btn primary" id="saveSettings">حفظ الإعدادات والقوالب</button>
+    </div>
+
+    <div class="card">
+      <div class="footer-actions">
+        <button class="btn ghost" id="exportXlsxBtn">تصدير ملف إكسل (XLSX)</button>
+        <button class="btn ghost" id="exportCsvBtn">تصدير العملاء إلى Excel (CSV)</button>
+        <button class="btn ghost" id="exportBtn">تصدير نسخة احتياطية (JSON)</button>
+        <button class="btn ghost" id="importBtn">استيراد نسخة احتياطية</button>
+        <button class="btn ghost" id="clearBtn" style="color:var(--red-tx)">حذف جميع البيانات</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json" hidden>
+    </div>
+  </section>
+
+</div>
+
+<!-- Reason sheet -->
+<div class="backdrop" id="backdrop">
+  <div class="sheet" id="sheet">
+    <div class="handle"></div>
+    <h3>سبب التردد</h3>
+    <div id="reasonList"></div>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="reasonClear">إزالة</button>
+      <button class="btn primary" id="reasonSave">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  const KEY = "gymtracker.v3";
+  const LEGACY_KEYS = ["gymtracker.v2", "gymtracker.v1"];
+  const BUCKETS = {
+    leads: "محتملين",
+    crm: "CRM",
+    expired: "الاكسبايز"
+  };
+  const DEFAULT_TEMPLATES = {
+    leads: "حياك الله {name}، معك {coach} من نادي قولد جم. يسعدنا نساعدك تبدأ تمرينك وتحقق هدفك، تبي نرسل لك تفاصيل العروض والاشتراكات؟",
+    crm: "أهلاً {name}، معك {coach} من نادي قولد جم. نتابع معك بخصوص عضويتك وتفاصيل خطتك التدريبية، هل يناسبك نكمل على واتساب؟",
+    expired: "حياك الله {name}، معك {coach} من نادي قولد جم. لاحظنا انتهاء اشتراكك مؤخراً وجهّزنا لك عرض تجديد مميز للعودة للتمرين، تحب أرسل لك التفاصيل؟"
+  };
+  const REASONS = [
+    {k:"price", t:"السعر"},
+    {k:"time", t:"الوقت"},
+    {k:"commitment", t:"الالتزام"},
+    {k:"compare", t:"يقارن بنادي آخر"},
+    {k:"family", t:"يستشير أهله"},
+    {k:"other", t:"غير ذلك"}
+  ];
+  const STATUS_LABEL = {new:"جديد", sent:"لم يرد", replied:"رد", subscribed:"مشترك", declined:"رفض"};
+  const reasonLabel = k => (REASONS.find(r=>r.k===k)||{}).t || "";
+  const bucketLabel = b => BUCKETS[b] || BUCKETS.leads;
+
+  const todayStr = () => new Date().toISOString().slice(0,10);
+  function defaults(){
+    return {
+      contacts: [],
+      set: {
+        myName:"المدرب",
+        limit:15,
+        t1:1,
+        t2:3,
+        t3:7,
+        t4:14,
+        todaySent:0,
+        todayDate:todayStr(),
+        templates: Object.assign({}, DEFAULT_TEMPLATES)
+      }
+    };
+  }
+  function normalizeContacts(arr){
+    return (arr || []).map(c => Object.assign({
+      bucket: "leads",
+      status: "new",
+      firstSent: "",
+      lastSent: "",
+      follows: 0,
+      reason: ""
+    }, c, { bucket: BUCKETS[c.bucket] ? c.bucket : "leads" }));
+  }
+  function load(){
+    try{
+      let raw = localStorage.getItem(KEY);
+      if(!raw){
+        for(const k of LEGACY_KEYS){
+          const v = localStorage.getItem(k);
+          if(v){ raw = v; break; }
+        }
+      }
+      if(!raw) return defaults();
+      const s = JSON.parse(raw);
+      const baseSet = defaults().set;
+      const mergedSet = Object.assign({}, baseSet, s.set||{});
+      mergedSet.templates = Object.assign({}, DEFAULT_TEMPLATES, (s.set && s.set.templates) || {});
+      return {
+        contacts: normalizeContacts(s.contacts),
+        set: mergedSet
+      };
+    }catch(e){ return defaults(); }
+  }
+  let state = load();
+  let activeBucketFilter = "";
+  let parsedPreview = [];
+
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+  function ensureToday(){
+    const d = todayStr();
+    if(state.set.todayDate !== d){ state.set.todayDate = d; state.set.todaySent = 0; save(); }
+  }
+
+  function arToEnDigits(s){
+    return s
+      .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0));
+  }
+  function cleanPhone(raw){
+    if(raw == null) return "";
+    let s = arToEnDigits(String(raw)).replace(/[^\d]/g, "");
+    if(s.startsWith("00966")) s = s.slice(2);
+    if(s.startsWith("966")) return s;
+    if(s.startsWith("05") && s.length === 10) return "966" + s.slice(1);
+    if(s.startsWith("0") && s.length === 10) return "966" + s.slice(1);
+    if(s.startsWith("5") && s.length === 9) return "966" + s;
+    if(s.length === 9 && s.startsWith("5")) return "966" + s;
+    return s;
+  }
+  const validPhone = p => /^9665\d{8}$/.test(p) || (p.length >= 9);
+  const phoneExists = p => state.contacts.some(c => c.phone === p);
+
+  function daysSince(iso){
+    if(!iso) return Infinity;
+    return Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  }
+  const isDueFollowup = c => c.status === "sent" && c.lastSent && daysSince(c.lastSent) >= (state.set.t2 || 3);
+
+  let toastTimer;
+  function toast(msg){
+    const el = document.getElementById("toast");
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>el.classList.remove("show"), 2200);
+  }
+
+  // Tabs
+  document.getElementById("tabs").addEventListener("click", e=>{
+    const b = e.target.closest("button[data-tab]"); if(!b) return;
+    document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));
+    document.getElementById("tab-"+b.dataset.tab).classList.add("active");
+    if(b.dataset.tab === "settings") fillSettings();
+    render();
+  });
+
+  // Theme
+  const themeBtn = document.getElementById("themeBtn");
+  function applyTheme(t){
+    document.documentElement.setAttribute("data-theme", t);
+    themeBtn.textContent = t === "dark" ? "☀" : "☾";
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", t === "dark" ? "#14130f" : "#f3f1ec");
+    localStorage.setItem("gymtracker.theme", t);
+  }
+  applyTheme(localStorage.getItem("gymtracker.theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  themeBtn.addEventListener("click", ()=>{
+    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+
+  function renderStats(){
+    const sent = state.set.todaySent || 0;
+    const left = Math.max(0, (state.set.limit || 15) - sent);
+    document.getElementById("stSent").textContent = sent;
+    document.getElementById("stLeft").textContent = left;
+    document.getElementById("stSub").textContent = state.contacts.filter(c=>c.status==="subscribed").length;
+
+    document.getElementById("cntAll").textContent = state.contacts.length;
+    document.getElementById("cntLeads").textContent = state.contacts.filter(c=>c.bucket==="leads").length;
+    document.getElementById("cntCrm").textContent = state.contacts.filter(c=>c.bucket==="crm").length;
+    document.getElementById("cntExpired").textContent = state.contacts.filter(c=>c.bucket==="expired").length;
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function buildMessageForContact(c, mode){
+    const tpls = (state.set && state.set.templates) || DEFAULT_TEMPLATES;
+    const rawTpl = tpls[c.bucket] || DEFAULT_TEMPLATES[c.bucket] || DEFAULT_TEMPLATES.leads;
+    const coach = state.set.myName || "المدرب";
+    const name = c.name || "عميلنا";
+    let msg = rawTpl.replace(/\{name\}/g, name).replace(/\{coach\}/g, coach);
+    if(mode === "followup"){
+      msg += "\n\nنذكّرك بمتابعة رسالتنا السابقة معك من نادي قولد جم.";
+    }
+    return msg;
+  }
+
+  function cardHTML(c, mode){
+    const reasonHtml = c.reason
+      ? `<div class="reason-row has" data-act="reason">سبب التردد<span class="val">${reasonLabel(c.reason)}</span></div>`
+      : `<div class="reason-row" data-act="reason">سبب التردد<span>⌄</span></div>`;
+    const sendLabel = mode === "followup" ? "إرسال المتابعة" : "إرسال";
+    const chip = (act,label,on) => `<button class="chip${on?" on":""}" data-act="${act}">${label}</button>`;
+    const bucketBtn = (bKey, bTitle) =>
+      `<button class="b-pill${c.bucket===bKey?" active":""}" data-act="setBucket" data-bucket="${bKey}">${bTitle}</button>`;
+
+    return `
+      <article class="card" data-id="${c.id}">
+        <div class="card-top">
+          <div class="who">
+            <div class="nm">${escapeHtml(c.name)}</div>
+            <div class="ph">+${c.phone}</div>
+          </div>
+          <div class="badges">
+            <span class="tag bucket">${escapeHtml(bucketLabel(c.bucket))}</span>
+            <span class="tag ${c.status}">${STATUS_LABEL[c.status]||c.status}</span>
+          </div>
+        </div>
+        <div class="bucket-switcher">
+          ${bucketBtn("leads","محتملين")}
+          ${bucketBtn("crm","CRM")}
+          ${bucketBtn("expired","الاكسبايز")}
+        </div>
+        <button class="btn primary" data-act="send">${sendLabel}</button>
+        <div class="chips">
+          ${chip("replied","رد", c.status==="replied")}
+          ${chip("subscribed","اشترك", c.status==="subscribed")}
+          ${chip("declined","رفض", c.status==="declined")}
+          ${chip("noanswer","لا يرد")}
+          <button class="chip danger" data-act="delete">حذف</button>
+        </div>
+        ${reasonHtml}
+      </article>`;
+  }
+
+  function renderFollowups(){
+    const due = state.contacts.filter(isDueFollowup);
+    document.getElementById("fuCount").textContent = due.length;
+    const box = document.getElementById("followups");
+    box.innerHTML = due.length ? due.map(c => cardHTML(c,"followup")).join("")
+      : `<div class="empty">لا متابعات مستحقة اليوم</div>`;
+  }
+
+  function renderNew(){
+    let fresh = state.contacts.filter(c => c.status === "new");
+    document.getElementById("newCount").textContent = fresh.length;
+    const box = document.getElementById("newMessages");
+    if(!fresh.length){
+      box.innerHTML = `<div class="empty">أضف قائمة عملاء من تبويب «إضافة / قائمة»</div>`;
+      return;
+    }
+    const left = Math.max(0, (state.set.limit||15) - (state.set.todaySent||0));
+    const shown = fresh.slice(0, Math.max(left, 0));
+    if(shown.length === 0){
+      box.innerHTML = `<div class="empty">وصلت للحد اليومي — تبقّى ${fresh.length} رسالة لليوم التالي</div>`;
+      return;
+    }
+    let html = shown.map(c => cardHTML(c,"new")).join("");
+    if(fresh.length > shown.length) html += `<div class="empty">+${fresh.length - shown.length} أخرى (حد اليوم)</div>`;
+    box.innerHTML = html;
+  }
+
+  function renderAllList(){
+    const q = (document.getElementById("search").value || "").trim().toLowerCase();
+    const f = document.getElementById("statusFilter").value;
+    let list = state.contacts.slice();
+    if(activeBucketFilter) list = list.filter(c => c.bucket === activeBucketFilter);
+    if(f) list = list.filter(c => c.status === f);
+    if(q) list = list.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q.replace(/\D/g,"")));
+    document.getElementById("allList").innerHTML = list.length
+      ? list.map(c => cardHTML(c, c.status==="sent"?"followup":"new")).join("")
+      : `<div class="empty">لا نتائج في هذه الخانة</div>`;
+  }
+
+  function render(){
+    ensureToday();
+    renderStats();
+    renderFollowups();
+    renderNew();
+    renderAllList();
+  }
+
+  // Bucket bar filter
+  document.getElementById("bucketFilterBar").addEventListener("click", e=>{
+    const btn = e.target.closest(".cat-btn"); if(!btn) return;
+    activeBucketFilter = btn.dataset.bucket || "";
+    document.querySelectorAll("#bucketFilterBar .cat-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    renderAllList();
+  });
+
+  // Card actions
+  function onAction(e){
+    const btn = e.target.closest("[data-act]"); if(!btn) return;
+    const card = e.target.closest(".card"); if(!card) return;
+    const id = card.dataset.id;
+    const c = state.contacts.find(x => String(x.id) === String(id));
+    if(!c) return;
+    const act = btn.dataset.act;
+
+    if(act === "setBucket"){
+      const nb = btn.dataset.bucket;
+      if(BUCKETS[nb]){
+        c.bucket = nb;
+        save(); render();
+        toast("نُقل إلى: " + bucketLabel(nb));
+      }
+    }
+    else if(act === "send"){
+      const mode = c.status === "sent" ? "followup" : "new";
+      openWhatsApp(c, mode);
+      if(c.status === "new"){
+        c.status = "sent";
+        c.firstSent = c.firstSent || new Date().toISOString();
+      }
+      c.lastSent = new Date().toISOString();
+      if(!c.follows) c.follows = 0;
+      c.follows += 1;
+      state.set.todaySent = (state.set.todaySent||0) + 1;
+      save(); render();
+      toast("تم فتح الواتساب بقالب " + bucketLabel(c.bucket));
+    }
+    else if(act === "replied"){ c.status = "replied"; save(); render(); }
+    else if(act === "subscribed"){ c.status = "subscribed"; save(); render(); toast("تم تسجيل الاشتراك"); }
+    else if(act === "declined"){ c.status = "declined"; save(); render(); }
+    else if(act === "noanswer"){
+      c.lastSent = new Date().toISOString();
+      c.follows = (c.follows||0) + 1;
+      save(); render(); toast("تم التسجيل — لا يرد");
+    }
+    else if(act === "delete"){
+      if(confirm("حذف " + c.name + " نهائياً؟")){
+        state.contacts = state.contacts.filter(x => x !== c);
+        save(); render();
+      }
+    }
+    else if(act === "reason"){
+      openReasonSheet(c.id);
+    }
+  }
+  ["followups","newMessages","allList"].forEach(id=>{
+    document.getElementById(id).addEventListener("click", onAction);
+  });
+
+  function openWhatsApp(c, mode){
+    let p = c.phone;
+    if(!p.startsWith("966") && p.startsWith("0")) p = "966" + p.slice(1);
+    const text = buildMessageForContact(c, mode);
+    const url = "https://wa.me/" + p + "?text=" + encodeURIComponent(text);
+    window.open(url, "_blank");
+  }
+
+  // Reason sheet
+  let reasonTargetId = null;
+  const backdrop = document.getElementById("backdrop");
+
+  function openReasonSheet(id){
+    reasonTargetId = id;
+    const c = state.contacts.find(x => String(x.id) === String(id));
+    document.getElementById("reasonList").innerHTML = REASONS.map(r=>`
+      <div class="reason-opt ${c.reason===r.k?"sel":""}" data-k="${r.k}">
+        <span>${r.t}</span><span class="radio"></span>
+      </div>`).join("");
+    backdrop.classList.add("open");
+  }
+  function closeReasonSheet(){ backdrop.classList.remove("open"); }
+
+  document.getElementById("reasonList").addEventListener("click", e=>{
+    const opt = e.target.closest(".reason-opt"); if(!opt) return;
+    document.querySelectorAll("#reasonList .reason-opt").forEach(o=>o.classList.remove("sel"));
+    opt.classList.add("sel");
+  });
+  document.getElementById("reasonSave").addEventListener("click", ()=>{
+    const sel = document.querySelector("#reasonList .reason-opt.sel");
+    const c = state.contacts.find(x => String(x.id) === String(reasonTargetId));
+    if(c) c.reason = sel ? sel.dataset.k : "";
+    save(); closeReasonSheet(); render();
+  });
+  document.getElementById("reasonClear").addEventListener("click", ()=>{
+    const c = state.contacts.find(x => String(x.id) === String(reasonTargetId));
+    if(c) c.reason = "";
+    save(); closeReasonSheet(); render();
+  });
+  backdrop.addEventListener("click", e => { if(e.target === backdrop) closeReasonSheet(); });
+
+  // Add & Bulk parsing
+  function addContact(name, phoneRaw, bucket){
+    const phone = cleanPhone(phoneRaw);
+    if(!validPhone(phone)){ return {ok:false, why:"رقم غير صالح"}; }
+    if(phoneExists(phone)){ return {ok:false, why:"مكرر"}; }
+    const b = BUCKETS[bucket] ? bucket : "leads";
+    state.contacts.unshift({
+      id: Date.now() + "-" + Math.floor(Math.random()*1e6),
+      name: name || ("عميل " + phone.slice(-4)),
+      phone,
+      bucket: b,
+      status:"new",
+      firstSent:"",
+      lastSent:"",
+      follows:0,
+      reason:""
+    });
+    return {ok:true};
+  }
+
+  function detectBucketToken(str){
+    const s = String(str || "").trim().toLowerCase();
+    if(!s) return null;
+    if(s.includes("crm") || s.includes("سي ار ام") || s.includes("سي آر ام")) return "crm";
+    if(s.includes("exp") || s.includes("اكسباير") || s.includes("إكسباير") || s.includes("منتهي")) return "expired";
+    if(s.includes("lead") || s.includes("محتمل")) return "leads";
+    return null;
+  }
+
+  function parseBulkLines(text, defaultBucket){
+    const lines = String(text || "").split(/\r?\n+/).map(l=>l.trim()).filter(Boolean);
+    const items = [];
+    lines.forEach((line, idx)=>{
+      const parts = line.split(/[,;\t|]+/).map(p=>p.trim()).filter(Boolean);
+      let phoneTok = "";
+      let bucketFound = null;
+      const nameParts = [];
+
+      if(parts.length > 1){
+        parts.forEach(p=>{
+          const maybeBucket = detectBucketToken(p);
+          const digitsLen = arToEnDigits(p).replace(/\D/g,"").length;
+          if(!phoneTok && digitsLen >= 8){
+            phoneTok = p;
+          }else if(maybeBucket && !bucketFound){
+            bucketFound = maybeBucket;
+          }else{
+            nameParts.push(p);
+          }
+        });
+      }else{
+        const tokens = line.split(/\s+/).filter(Boolean);
+        phoneTok = tokens.filter(t => arToEnDigits(t).replace(/\D/g,"").length >= 8).pop() || "";
+        tokens.forEach(t=>{
+          if(t === phoneTok) return;
+          const maybeBucket = detectBucketToken(t);
+          if(maybeBucket && !bucketFound) bucketFound = maybeBucket;
+          else nameParts.push(t);
+        });
+      }
+
+      const cleaned = cleanPhone(phoneTok);
+      const isValid = validPhone(cleaned);
+      const isDup = isValid && phoneExists(cleaned);
+      const finalName = nameParts.join(" ").trim() || (isValid ? ("عميل " + cleaned.slice(-4)) : line);
+
+      items.push({
+        tempId: idx + "-" + Math.random().toString(36).slice(2,7),
+        rawName: finalName,
+        rawPhone: phoneTok || line,
+        cleanedPhone: cleaned,
+        isValid,
+        isDup,
+        bucket: bucketFound || defaultBucket || "leads"
+      });
+    });
+    return items;
+  }
+
+  document.getElementById("addOneBtn").addEventListener("click", ()=>{
+    const name = document.getElementById("addName").value.trim();
+    const phone = document.getElementById("addPhone").value;
+    const bucket = document.getElementById("addBucket").value;
+    if(!phone.trim()){ toast("أدخل الرقم"); return; }
+    const r = addContact(name, phone, bucket);
+    if(!r.ok){ toast(r.why); return; }
+    document.getElementById("addName").value = "";
+    document.getElementById("addPhone").value = "";
+    save(); render();
+    toast("أُضيف إلى: " + bucketLabel(bucket));
+  });
+
+  function renderPreviewBox(){
+    const area = document.getElementById("bulkPreviewArea");
+    if(!parsedPreview.length){ area.innerHTML = ""; return; }
+    const validItems = parsedPreview.filter(i => i.isValid && !i.isDup);
+    area.innerHTML = `
+      <div class="preview-box">
+        <div class="preview-head">
+          <span>معاينة القائمة (${parsedPreview.length} سطر · جاهز ${validItems.length})</span>
+          <button class="chip" id="applyAllBucketBtn">تطبيق خانة الكل</button>
+        </div>
+        ${parsedPreview.map(it=>`
+          <div class="preview-item" data-tid="${it.tempId}">
+            <div>
+              <b>${escapeHtml(it.rawName)}</b>
+              <div class="ph" style="font-size:11.5px;color:var(--muted);direction:ltr;unicode-bidi:embed">${escapeHtml(it.cleanedPhone || it.rawPhone)}</div>
+              ${!it.isValid ? `<span class="dup-note">رقم غير صالح</span>` : (it.isDup ? `<span class="dup-note">مكرر مسبقاً</span>` : ``)}
+            </div>
+            <select class="prev-bucket" ${(!it.isValid || it.isDup) ? "disabled" : ""}>
+              <option value="leads" ${it.bucket==="leads"?"selected":""}>محتملين</option>
+              <option value="crm" ${it.bucket==="crm"?"selected":""}>CRM</option>
+              <option value="expired" ${it.bucket==="expired"?"selected":""}>الاكسبايز</option>
+            </select>
+          </div>
+        `).join("")}
+        <button class="btn primary" id="savePreviewBtn">حفظ القائمة في الخانات المحددة</button>
+      </div>`;
+  }
+
+  document.getElementById("previewBulkBtn").addEventListener("click", ()=>{
+    const text = document.getElementById("bulkText").value;
+    const defB = document.getElementById("bulkBucket").value;
+    parsedPreview = parseBulkLines(text, defB);
+    if(!parsedPreview.length){ toast("أدخل أو حمّل قائمة أولاً"); return; }
+    renderPreviewBox();
+  });
+
+  document.getElementById("bulkPreviewArea").addEventListener("change", e=>{
+    const sel = e.target.closest(".prev-bucket"); if(!sel) return;
+    const row = e.target.closest(".preview-item"); if(!row) return;
+    const item = parsedPreview.find(x => x.tempId === row.dataset.tid);
+    if(item) item.bucket = sel.value;
+  });
+
+  document.getElementById("bulkPreviewArea").addEventListener("click", e=>{
+    if(e.target.id === "applyAllBucketBtn"){
+      const defB = document.getElementById("bulkBucket").value;
+      parsedPreview.forEach(x => { x.bucket = defB; });
+      renderPreviewBox();
+      toast("تم توحيد الخانة للجميع");
+    }
+    if(e.target.id === "savePreviewBtn"){
+      let added=0, dup=0, bad=0;
+      parsedPreview.forEach(it=>{
+        if(!it.isValid){ bad++; return; }
+        if(it.isDup || phoneExists(it.cleanedPhone)){ dup++; return; }
+        const r = addContact(it.rawName, it.cleanedPhone, it.bucket);
+        if(r.ok) added++; else bad++;
+      });
+      parsedPreview = [];
+      document.getElementById("bulkText").value = "";
+      document.getElementById("bulkPreviewArea").innerHTML = "";
+      save(); render();
+      toast(`أُضيف ${added} · مكرر ${dup} · خاطئ ${bad}`);
+    }
+  });
+
+  document.getElementById("addBulkBtn").addEventListener("click", ()=>{
+    const text = document.getElementById("bulkText").value;
+    const defB = document.getElementById("bulkBucket").value;
+    const items = parseBulkLines(text, defB);
+    let added=0, dup=0, bad=0;
+    items.forEach(it=>{
+      if(!it.isValid){ bad++; return; }
+      if(it.isDup || phoneExists(it.cleanedPhone)){ dup++; return; }
+      const r = addContact(it.rawName, it.cleanedPhone, it.bucket);
+      if(r.ok) added++; else bad++;
+    });
+    document.getElementById("bulkText").value = "";
+    document.getElementById("bulkPreviewArea").innerHTML = "";
+    parsedPreview = [];
+    save(); render();
+    toast(`أُضيف ${added} · مكرر ${dup} · خاطئ ${bad}`);
+  });
+
+  // File upload for list (.csv / .txt / .json)
+  document.getElementById("listFileInput").addEventListener("change", e=>{
+    const file = e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const content = String(reader.result || "");
+      if(file.name.toLowerCase().endsWith(".json")){
+        try{
+          const parsed = JSON.parse(content);
+          const list = Array.isArray(parsed) ? parsed : (parsed.contacts || []);
+          const defB = document.getElementById("bulkBucket").value;
+          const lines = list.map(c => {
+            const b = detectBucketToken(c.bucket || c.category || c.group || "") || defB;
+            return `${c.name || ""} , ${c.phone || ""} , ${b}`;
+          });
+          document.getElementById("bulkText").value = lines.join("\n");
+          toast("تم تحميل القائمة من JSON");
+        }catch(err){
+          toast("تعذر قراءة ملف JSON");
+        }
+      }else{
+        document.getElementById("bulkText").value = content.trim();
+        toast("تم تحميل محتوى الملف");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  // Filters
+  document.getElementById("search").addEventListener("input", renderAllList);
+  document.getElementById("statusFilter").addEventListener("change", renderAllList);
+
+  // Settings & Templates
+  function fillSettings(){
+    document.getElementById("setName").value = state.set.myName || "";
+    document.getElementById("setLimit").value = state.set.limit || 15;
+    document.getElementById("setT2").value = state.set.t2 || 3;
+    document.getElementById("setT3").value = state.set.t3 || 7;
+    document.getElementById("setT4").value = state.set.t4 || 14;
+    const tpls = Object.assign({}, DEFAULT_TEMPLATES, state.set.templates || {});
+    document.getElementById("tplLeads").value = tpls.leads;
+    document.getElementById("tplCrm").value = tpls.crm;
+    document.getElementById("tplExpired").value = tpls.expired;
+  }
+  document.getElementById("saveSettings").addEventListener("click", ()=>{
+    state.set.myName = document.getElementById("setName").value.trim() || "المدرب";
+    state.set.limit = Math.max(1, parseInt(document.getElementById("setLimit").value)||15);
+    state.set.t2 = Math.max(1, parseInt(document.getElementById("setT2").value)||3);
+    state.set.t3 = Math.max(1, parseInt(document.getElementById("setT3").value)||7);
+    state.set.t4 = Math.max(1, parseInt(document.getElementById("setT4").value)||14);
+    state.set.templates = {
+      leads: document.getElementById("tplLeads").value.trim() || DEFAULT_TEMPLATES.leads,
+      crm: document.getElementById("tplCrm").value.trim() || DEFAULT_TEMPLATES.crm,
+      expired: document.getElementById("tplExpired").value.trim() || DEFAULT_TEMPLATES.expired
+    };
+    save(); render(); toast("تم حفظ الإعدادات والقوالب");
+  });
+
+  document.getElementById("exportBtn").addEventListener("click", ()=>{
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "gymtracker-backup-" + todayStr() + ".json";
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+
+  function csvEscape(val){
+    const s = String(val == null ? "" : val);
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  function buildExportRows(){
+    return (state.contacts || []).map(c => ({
+      "الاسم": c.name || "",
+      "الجوال": c.phone || "",
+      "الخانة": bucketLabel(c.bucket),
+      "الحالة": STATUS_LABEL[c.status] || c.status || "",
+      "سبب التردد": reasonLabel(c.reason) || "",
+      "عدد المتابعات": c.follows || 0,
+      "أول إرسال": c.firstSent ? c.firstSent.slice(0, 10) : "",
+      "آخر إرسال": c.lastSent ? c.lastSent.slice(0, 10) : ""
+    }));
+  }
+
+  document.getElementById("exportCsvBtn").addEventListener("click", ()=>{
+    const rows = buildExportRows();
+    if(!rows.length){ toast("لا توجد بيانات للتصدير"); return; }
+    const headers = Object.keys(rows[0]);
+    const csvLines = [
+      headers.map(csvEscape).join(","),
+      ...rows.map(r => headers.map(h => csvEscape(r[h])).join(","))
+    ];
+    const bom = "\uFEFF";
+    const blob = new Blob([bom + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "goldgym-clients-" + todayStr() + ".csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast("تم تصدير ملف CSV للإكسل");
+  });
+
+  document.getElementById("exportXlsxBtn").addEventListener("click", ()=>{
+    const rows = buildExportRows();
+    if(!rows.length){ toast("لا توجد بيانات للتصدير"); return; }
+    if(window.XLSX){
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws["!cols"] = [
+        { wch: 24 }, { wch: 18 }, { wch: 14 }, { wch: 14 },
+        { wch: 20 }, { wch: 15 }, { wch: 14 }, { wch: 14 }
+      ];
+      XLSX.utils.book_append_sheet(wb, ws, "العملاء");
+      XLSX.writeFile(wb, "goldgym-clients-" + todayStr() + ".xlsx");
+      toast("تم تصدير ملف XLSX");
+    }else{
+      document.getElementById("exportCsvBtn").click();
+    }
+  });
+  document.getElementById("importBtn").addEventListener("click", ()=> document.getElementById("importFile").click());
+  document.getElementById("importFile").addEventListener("change", e=>{
+    const file = e.target.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      try{
+        const data = JSON.parse(reader.result);
+        if(!data.contacts) throw new Error("ملف غير صالح");
+        if(confirm("استبدال البيانات الحالية بـ " + data.contacts.length + " جهة اتصال؟")){
+          const mergedSet = Object.assign({}, defaults().set, data.set||{});
+          mergedSet.templates = Object.assign({}, DEFAULT_TEMPLATES, (data.set && data.set.templates) || {});
+          state = { contacts: normalizeContacts(data.contacts), set: mergedSet };
+          save(); render(); fillSettings(); toast("تم الاستيراد");
+        }
+      }catch(err){ toast("ملف غير صالح"); }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+  document.getElementById("clearBtn").addEventListener("click", ()=>{
+    if(confirm("حذف جميع العملاء نهائياً؟ لا يمكن التراجع.")){
+      state = defaults(); save(); render(); fillSettings(); toast("تم الحذف");
+    }
+  });
+
+  fillSettings();
+  render();
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+})();
+</script>
+</body>
+</html>
